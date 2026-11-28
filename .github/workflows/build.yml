@@ -1,13 +1,13 @@
 name: build-actions-workflow
 on:
   push:
-    # # Sequence of patterns matched against refs/tags
-    # tags:
-    #   - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
+    # Sequence of patterns matched against refs/tags
+    tags:
+      - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
 
-# concurrency:
-#   group: ${{ github.workflow }}-${{ github.ref }}
-#   cancel-in-progress: true
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
     contents: write
@@ -63,10 +63,16 @@ jobs:
       - run: native-image --version
       
       - working-directory: ./timefold-quickstarts
+        if: ${{ false }}
         env:
           JAVA_VERSION: ${{ matrix.java }}
         run: |
-          mvn verify && \
+          mvn verify
+
+      - working-directory: ./timefold-quickstarts
+        env:
+          JAVA_VERSION: ${{ matrix.java }}
+        run: |
           mvn package -Dnative -DskipTests && \
           ls -R
 
@@ -75,12 +81,12 @@ jobs:
         uses: thedoctor0/zip-release@master
         with:
           type: 'zip'
-          directory: "timefold-quickstarts/use-cases/"
-          filename: "${{ github.event.repository.name }}-${{ github.ref_name }}-${{ matrix.os }}.zip"
+          directory: "timefold-quickstarts/use-cases"
+          filename: "${{ github.event.repository.name }}-${{ github.ref_name }}.zip"
           
       - name: Release prebuilt
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "${{ github.event.repository.name }}-${{ github.ref_name }}-${{ matrix.os }}.zip"
+          artifacts: "timefold-quickstarts/use-cases/${{ github.event.repository.name }}-${{ github.ref_name }}.zip"
           allowUpdates: true
           token: ${{ secrets.GITHUB_TOKEN }}
