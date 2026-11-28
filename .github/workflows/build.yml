@@ -19,7 +19,7 @@ jobs:
         os: [ ubuntu-latest ] # , windows-latest,macos-latest]
         java: [ '21', '25']
         maven: [ '3.8.8', '3.9.8' ]
-        graalvm: [ '25.4' ]
+        graalvm: [ '25.6.5.1' ]
         timefold-quickstarts-ref: [ stable ]
         timefold-solver-ref: [ v2.8.0 ]
     runs-on: ${{ matrix.os }}
