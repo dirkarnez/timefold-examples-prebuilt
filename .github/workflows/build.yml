@@ -5,9 +5,9 @@ on:
     # tags:
     #   - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# concurrency:
+#   group: ${{ github.workflow }}-${{ github.ref }}
+#   cancel-in-progress: true
 
 permissions:
     contents: write
@@ -61,14 +61,7 @@ jobs:
       - run: mvn --version
 
       - run: native-image --version
-
-      # - run: |
-      #     for demo in */*/; do
-      #       if [ "$demo" == "xr/webxr/" ]; then
-      #         sed -i 's~^html/head_include=""$~html/head_include="<script src=\\"https://cdn.jsdelivr.net/npm/webxr-polyfill@latest/build/webxr-polyfill.min.js\\"></script>\n<script>\nvar polyfill = new WebXRPolyfill();\n</script>\n<script src=\\"https://cdn.jsdelivr.net/npm/webxr-layers-polyfill@latest/build/webxr-layers-polyfill.min.js\\"></script>\n<script>\nvar layersPolyfill = new WebXRLayersPolyfill();\n</script>"~g' export_presets.cfg
-      #       fi
-      #     done
-
+      
       - working-directory: ./timefold-quickstarts
         env:
           JAVA_VERSION: ${{ matrix.java }}
@@ -76,3 +69,18 @@ jobs:
           mvn verify && \
           mvn package -Dnative -DskipTests && \
           ls -R
+
+      # ./target/*-runner
+      - name: Archive Release
+        uses: thedoctor0/zip-release@master
+        with:
+          type: 'zip'
+          directory: "timefold-quickstarts/use-cases/"
+          filename: "${{ github.event.repository.name }}-${{ github.ref_name }}-${{ matrix.os }}.zip"
+          
+      - name: Release prebuilt
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "${{ github.event.repository.name }}-${{ github.ref_name }}-${{ matrix.os }}.zip"
+          allowUpdates: true
+          token: ${{ secrets.GITHUB_TOKEN }}
