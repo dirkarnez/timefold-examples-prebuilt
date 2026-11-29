@@ -26,10 +26,13 @@ jobs:
         timefold-solver-ref: [ v2.8.0 ]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: nodef/git-config.action@v1.0.0
-        with:
-          entries: |-
-            core.longpaths = true
+      - name: Fix Git config
+        if: ${{ matrix.os == 'windows-latest' }}
+        run: >
+          git config --system core.longpaths true &&
+          git config --system core.autocrlf false &&
+          git config --system core.symlinks true
+        shell: cmd
       
       - name: Checkout timefold-quickstarts
         uses: actions/checkout@v7
