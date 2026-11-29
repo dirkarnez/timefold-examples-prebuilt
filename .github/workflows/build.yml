@@ -26,10 +26,10 @@ jobs:
         timefold-solver-ref: [ v2.8.0 ]
     runs-on: ${{ matrix.os }}
     steps:
-    
-      - run: git config --system core.longpaths true
-      
-      - run: git config --system --get core.longpaths
+      - uses: nodef/git-config.action@v1.0.0
+        with:
+          entries: |-
+            core.longpaths = true
       
       - name: Checkout timefold-quickstarts
         uses: actions/checkout@v7
