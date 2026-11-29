@@ -78,10 +78,18 @@ jobs:
           mvn verify
 
       - working-directory: ./timefold-quickstarts
+        if: ${{ matrix.os == 'ubuntu-latest' }}
         env:
           JAVA_VERSION: ${{ matrix.java }}
         run: |
           mvn package -Dnative -DskipTests
+
+      - working-directory: ./timefold-quickstarts
+        if: ${{ matrix.os == 'windows-latest' }}
+        env:
+          JAVA_VERSION: ${{ matrix.java }}
+        run: |
+          mvn package -Dnative -DskipTests -Dquarkus.native.container-build=false
 
       # ./target/*-runner
       - name: Archive Release
