@@ -20,12 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - run: |
-          curl https://github.com/dirkarnez/timefold-examples-prebuilt/releases/download/v1.0.0/timefold-examples-prebuilt-v1.0.0-ubuntu-latest.zip -L -J --output binaries.zip
-
-      - run: |
-          unzip binaries.zip
-
+      - uses: robinraju/release-downloader@v1
+        with:
+          latest: true
+          repository: 'dirkarnez/timefold-examples-prebuilt'
+          extract: true
+          zipBall: true
+          fileName: 'binaries.zip'
+          
       - run: |
           ls
           
@@ -36,7 +38,7 @@ jobs:
           sudo chmod -R +x . && \
           ./devtunnel user login -g -d
           
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '18'
           
@@ -67,7 +69,7 @@ jobs:
       #     EOF
       
       - run: |
-          concurrently "./devtunnel host -p 8080 --allow-anonymous --protocol auto" "docker compose up --build"
+          concurrently "./devtunnel host -p 8080 --allow-anonymous --protocol auto" "./employee-scheduling/target/employee-scheduling-1.0-SNAPSHOT-runner"
       
     # # continue-on-error: true
     #   - name: set permission and run
