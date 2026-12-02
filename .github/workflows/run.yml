@@ -26,7 +26,7 @@ jobs:
           repository: 'dirkarnez/timefold-examples-prebuilt'
           extract: true
           zipBall: true
-          fileName: 'binaries.zip'
+          fileName: 'timefold-examples-prebuilt-v1.0.0-ubuntu-latest.zip'
           
       - run: |
           ls
